@@ -72,7 +72,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .obj:nth-child(2) .in-float { animation-duration: 8.5s; animation-delay: -2s; }
 .obj:nth-child(3) .in-float { animation-duration: 6.5s; animation-delay: -4s; }
 .obj:nth-child(4) .in-float { animation-duration: 9s; animation-delay: -1s; }
-@keyframes float { 0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); } }
+/* поворот — отдельным свойством, анимируется только сдвиг: так анимацию ведёт видеокарта, без пересчёта стилей */
+.in-float { rotate: var(--rot, 0deg); }
+@keyframes float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -10px, 0); } }
 .lap { width: 100%; border-radius: 12px; overflow: hidden; background: #0a0a0a; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); }
 .lap img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
 .phone { width: 100%; border-radius: 22px; padding: 5px; background: #0a0a0a; box-shadow: 0 30px 50px -24px rgba(0,0,0,.45); }
@@ -132,6 +134,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (min-width: 721px) { .tile.cta { background: #0a0a0a; color: #fff; border-radius: 10px; padding: clamp(24px, 2.6vw, 40px); flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; } .tile.cta .cta-sub { display: block; } }
 
 img[width][height] { height: auto; }
+
+/* блок ушёл из виду: его бесконечные анимации на паузе (свечение кнопки, бегущая строка, парящие телефоны) */
+.paused, .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
 
 /* ---------- чем мы занимаемся ---------- */
 .what { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -263,7 +268,10 @@ dialog.sheet[open]::backdrop { background: rgba(10,10,10,.42); }
 .side .in-float { animation: float 8s ease-in-out infinite; }
 .side.l .in-float { --rot: -7deg; } .side.r .in-float { --rot: 6deg; animation-delay: -3s; }
 .side:has(.fmock) { width: clamp(120px, 11vw, 175px); top: 26%; }
-.side .fmock { display: block; width: 100%; filter: drop-shadow(0 30px 40px rgba(0,0,0,.22)); }
+.side .fmock { display: block; width: 100%; position: relative; }
+.side .in-float { position: relative; }
+/* мягкая тень под телефоном — обычный градиент, без filter: дешево и без обрезанных углов */
+.side .in-float::before { content: ""; position: absolute; left: 6%; right: 6%; bottom: -7%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.26), rgba(0,0,0,0)); }
 
 /* ---------- подвал ---------- */
 .foot-links { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: clamp(16px, 1.5vw, 21px); color: var(--sec); letter-spacing: -0.03em; }
@@ -652,7 +660,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   .js .intro, .js .blur, .js .spread, .js .flycard { opacity: 1 !important; filter: none !important; transform: none !important; letter-spacing: -0.05em; }
   .what.stack .wcard { transform: none !important; }
   .show .frame, .show .frame img { transform: none !important; }
-  .in-float { animation: none !important; transform: rotate(var(--rot, 0deg)) !important; }
+  .in-float { animation: none !important; transform: none !important; }
   .js .rv, .js .pop, .js .word span { transform: none; transition: opacity 300ms ease; }
   .obj { transform: none !important; }
   .folder:hover .front, .folder:hover .paper, .folder:hover .txt, .wcard:hover .art *, .tile:hover .pic img { transform: none !important; }
@@ -816,7 +824,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 <section class="sec" id="cases">
   <div class="wrap">
     <h2 class="h2 blur">Кейсы</h2>
-    <p class="sub rv" style="--d:120ms">Мой магазин и CRM, сайты и мини-приложения, которые я сделал</p>
+    <p class="sub rv" style="--d:120ms">Магазин, CRM-системы, сайты и мини-приложения, которые я сделал. Реальные кейсы</p>
     <div class="cases" id="caseList"></div>
   </div>
 </section>
@@ -994,18 +1002,18 @@ const pic = (p) => WEBP && IMG_SIZES[String(p).replace(/\?.*$/, '')] ? String(p)
 const dim = (src) => { const k = String(src).replace(/\?.*$/, ''); const d = IMG_SIZES[k]; return d ? ` width="${d[0]}" height="${d[1]}"` : ''; };
 const hf = (c, key) => (c.handFade || []).includes(key) ? ' class="hf"' : '';
 const CASES = [
-  { id: 'rsm', title: 'Rsm Collection', text: 'Настоящий проект: мой магазин брендовых сумок и мини-приложение для него в Telegram', c: '#e4e1dc',
+  { id: 'rsm', title: 'Rsm Collection', text: 'Магазин брендовых сумок и мини-приложение для него в Telegram', c: '#e4e1dc',
     trio: ['img/web/rsm-catalog.jpg', 'img/web/rsm-product.jpg', 'img/web/rsm-sell.jpg'], cardBg: 'img/web/bg/red.jpg', card: 'img/web/cases/card-rsm.jpg?v=1133', href: 'https://t.me/RsmCollectionbot' },
-  { id: 'rex', title: 'Rex App', text: 'Настоящий проект: моя CRM для перепродажи с ИИ-помощником Rex', c: '#fff',
+  { id: 'rex', title: 'Rex App', text: 'CRM для перепродажи с ИИ-помощником Rex', c: '#fff',
     card: 'img/web/cases/card-rex.jpg?v=1133', href: 'https://racksup.ru' },
   { id: 'smile', title: 'Like Smile', text: 'Стоматология: сайт с ценами, врачами, калькулятором и онлайн-записью', c: '#fff',
     card: 'img/web/cases/card-smile.jpg?v=1133', href: 'https://idjjjd0-cmyk.github.io/like-smale/' },
   { id: 'royal', title: 'The Royal Club', text: 'Барбершоп: сайт, онлайн-запись, бот и дашборд владельца', c: '#121a12',
     bg: 'img/web/shots/royal-desktop.jpg', ph: 'img/web/royal-dash-m.jpg', cardBg: 'img/web/bg/dots.jpg', cardPh: 'img/web/royal-site-m.jpg', card: 'img/web/cases/card-royal.jpg?v=1133', href: 'demo/royal/index.html' },
   { id: 'marquee', title: 'MARQUEE', text: 'Кинотеатр в Telegram: афиша, схема зала и вид с места', c: '#fff',
-    card: 'img/web/cases/card-marquee.jpg?v=1133' },
+    card: 'img/web/cases/card-marquee.jpg?v=1133', href: 'https://t.me/marqyee_bot' },
   { id: 'authentic', title: 'Authentic Avenue', text: 'Проверка подлинности вещей: заявка по фото и сертификат с QR-кодом', c: '#fff',
-    card: 'img/web/cases/card-authentic.jpg?v=1133' },
+    card: 'img/web/cases/card-authentic.jpg?v=1133', href: 'https://t.me/AuthenticAvenu_bot' },
   { id: 'dash', title: 'Дашборд владельца', text: 'Выручка, записи и клиенты барбершопа прямо в Telegram', c: '#111',
     bg: 'img/web/royal-dash-d.jpg', ph: 'img/web/royal-dash-m.jpg', card: 'img/web/mockups/card-dash.jpg?v=1104c', href: 'demo/royal-crm/index.html?demo=1' }
 ];
@@ -1157,10 +1165,12 @@ $('#folders').innerHTML = SERVICES.map((s, i) => `<div class="fwrap rv" style="-
   }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { items.forEach(o => paint(o, 2 + o.ph)); return; }
   let on = false, last = 0, tt = 0;
-  new IntersectionObserver(es => { on = es[0].isIntersecting; }).observe($('#folders'));
+  let looping = true;
+  new IntersectionObserver(es => { on = es[0].isIntersecting; if (on && !looping) { looping = true; last = performance.now(); requestAnimationFrame(loop); } }).observe($('#folders'));
   function loop(now) {
+    if (!on) { looping = false; return; }
     requestAnimationFrame(loop);
-    if (!on || document.hidden || now - last < 33) { if (!on) last = now; return; }
+    if (document.hidden || now - last < 33) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now; tt += dt;
     items.forEach(o => { o.k += ((o.hov ? 1 : 0) - o.k) * 0.08; o.t = (o.t || 0) + dt * (0.9 + 0.7 * o.k); paint(o, o.t * 0.85 + o.ph); });
   }
@@ -1386,6 +1396,9 @@ const stepBar = stepper.querySelector('.bar'), stepDot = stepper.querySelector('
 const seen = { what: true, state: true, contact: true };
 if ('IntersectionObserver' in window) { const so = new IntersectionObserver(es => es.forEach(e => { seen[e.target.dataset.seen] = e.isIntersecting; if (e.isIntersecting) lastY = -1; }), { rootMargin: '30% 0px' });
   [['#what', 'what'], ['.state', 'state'], ['#contacts', 'contact']].forEach(([q, k]) => { const el = document.querySelector(q); if (el) { el.dataset.seen = k; so.observe(el); } }); }
+/* бесконечные CSS-анимации работают только пока блок на экране */
+if ('IntersectionObserver' in window) { const po = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)), { rootMargin: '100px' });
+  ['#home', '#marq', '#contacts', '.top'].forEach(q => document.querySelectorAll(q).forEach(el => po.observe(el))); }
 let lastY = -1, prevY = 0;
 function frame() {
   const y = scrollY, vh = innerHeight;
@@ -1429,10 +1442,14 @@ function frame() {
     steps.forEach((s, i) => s.classList.toggle('on', sp >= i / steps.length - 0.001 && sp > 0));
     }
 
-    lastY = y;
-  }
-  requestAnimationFrame(frame);
+    lastY = y; still = 0;
+  } else still++;
+  /* после 20 кадров без движения цикл засыпает, прокрутка и ресайз будят его */
+  if (still < 20) requestAnimationFrame(frame); else frameOn = false;
 }
+let still = 0, frameOn = true;
+const wakeFrame = () => { still = 0; if (!frameOn) { frameOn = true; requestAnimationFrame(frame); } };
+addEventListener('scroll', wakeFrame, { passive: true }); addEventListener('resize', wakeFrame, { passive: true });
 requestAnimationFrame(frame);
 
 /* =====================================================================
@@ -1478,11 +1495,12 @@ if (HERO_FX === 'hands') (function asciiHands() {
   /* пунктирные строки вверху, как «шум» в образце */
   const dots = [0.17, 0.25].map((y, i) => ({ y, segs: Array.from({ length: 7 }, () => ({ x: Math.random(), w: 0.03 + Math.random() * 0.07 })), dir: i ? -1 : 1 }));
   const start = performance.now();
-  let last = 0, visible = true;
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(axCard);
+  let last = 0, visible = true, running = true;
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !running) { running = true; requestAnimationFrame(draw); } }).observe(axCard);
   function draw(now) {
+    if (!visible) { running = false; return; }
     requestAnimationFrame(draw);
-    if (!visible || now - last < 33) return; /* ~30 кадров в секунду */
+    if (now - last < 33) return; /* ~30 кадров в секунду */
     last = now;
     const t = reduce ? 4 : (now - start) / 1000;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1562,7 +1580,7 @@ function waveGL() {
   const U = n => gl.getUniformLocation(pr, n), uR = U('R'), uT = U('t'), uK = U('k'), uD = U('dp'), uMo = U('mob'), uM = U('M'), uRip = U('rip');
   let W, H, dpr, count = 0, buf = gl.createBuffer(), lastCols = 0;
   function size() {
-    dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
+    dpr = Math.min(1.5, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; gl.viewport(0, 0, cv.width, cv.height);
     const cols = W < 700 ? 110 : 210, rows = W < 700 ? 124 : 136;
     if (cols !== lastCols) { lastCols = cols; const a = new Float32Array(cols * rows * 2); let n = 0;
@@ -1580,11 +1598,16 @@ function waveGL() {
   axCard.addEventListener('pointerdown', e => pt(e, true), { passive: true });
   axCard.addEventListener('pointerleave', () => { m.on = false; m.b = null; });
   addEventListener('scroll', () => { m.b = null; }, { passive: true });
-  let visible = true; new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(axCard);
+  let visible = true, running = true, lastF = 0;
+  const wake = () => { if (!running && visible && !document.hidden) { running = true; prev = performance.now(); requestAnimationFrame(draw); } };
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; wake(); }).observe(axCard);
+  document.addEventListener('visibilitychange', wake);
   const t0 = performance.now(), arr = new Float32Array(24); let prev = t0;
   function draw(now) {
+    if (!visible || document.hidden) { running = false; return; } /* вне экрана цикл останавливается совсем */
     requestAnimationFrame(draw);
-    if (!visible || document.hidden) { prev = now; return; }
+    if (now - lastF < 32) return; /* ~30 кадров в секунду: волна медленная, разницы не видно */
+    lastF = now;
     /* сглаживание не зависит от частоты кадров */
     const dt = Math.min(.05, (now - prev) / 1000), l = 1 - Math.exp(-dt * 8), lk = 1 - Math.exp(-dt * 4); prev = now;
     m.sx += (m.x - m.sx) * l; m.sy += (m.y - m.sy) * l; m.k += ((m.on ? 1 : 0) - m.k) * lk;
@@ -1694,7 +1717,7 @@ if (HERO_FX === 'wave' && !waveGL()) (function dotWave() {
 const STAGE = { steps: ['Исследование', 'Обсуждение', 'Прототип', 'Разработка', 'Запуск'] };
 const CASE = {
   rsm: { kind: 'Реальный проект', nochart: true, tags: ['Мини-приложение', 'Каталог', 'Telegram'], h: 'Rsm Collection: магазин брендовых сумок в Telegram',
-    lead: 'Мой собственный товарный бизнес. Покупатель смотрит каталог и пишет менеджеру, не выходя из Telegram.', did: 'сайт, мини-приложение и бот для живого магазина',
+    lead: 'Магазин брендовых сумок в Telegram. Покупатель смотрит каталог и пишет менеджеру, не выходя из мессенджера.', did: 'сайт, мини-приложение и бот для живого магазина',
     lap: 'img/web/mockups/rsm-laptop.jpg?v=1104c', ph: 'img/web/cases/res-rsm.jpg?v=1133', hero: 'img/web/mockups/rsm-phone.jpg?v=1104c', shot: 'img/web/cases/after-rsm.jpg?v=1133', tall: true, demo: 'https://t.me/RsmCollectionbot', demoLabel: 'Открыть в Telegram',
     before: ['Лоты теряются в ленте канала', 'Каждый вопрос в личку', 'Сложно найти нужный бренд'],
     after: ['Каталог с поиском и фильтрами', 'Избранное и заявка менеджеру', 'Раздел «Продать» для выкупа'],
@@ -1703,11 +1726,11 @@ const CASE = {
     metrics: [['12', 'лотов в каталоге'], ['300+', 'подписчиков Telegram-канала'], ['4', 'раздела приложения']],
     chart: { unit: ['просмотр', 'просмотра', 'просмотров'], vals: [3, 2, 4, 3, 5, 4, 6, 5, 4, 6, 7, 6] } },
   rex: { kind: 'Реальный проект', nochart: true, shotMax: 560, tags: ['CRM', 'Аналитика', 'ИИ-помощник'], h: 'Rex App: CRM для перепродажи с ИИ-помощником',
-    lead: 'Моя собственная система учёта для перепродажи сумок. Вещи, деньги и продажи в одном месте, а Rex отвечает по цифрам за секунды.', did: 'веб-приложение, вход через Telegram и Google, аналитика прибыли и ИИ-помощник',
-    lap: 'img/web/cases/rex-hero.jpg?v=1133', ph: 'img/web/cases/res-rex.jpg?v=1133', shot: 'img/web/cases/after-rex.jpg?v=1133', demo: 'https://racksup.ru', demoLabel: 'Открыть Rex App',
+    lead: 'Система учёта для перепродажи сумок. Вещи, деньги и продажи в одном месте, а Rex отвечает по цифрам за секунды.', did: 'веб-приложение, вход через Telegram и Google, аналитика прибыли и ИИ-помощник',
+    lap: 'img/web/cases/rex-hero.jpg?v=1133', ph: 'img/web/cases/res-rex.jpg?v=1133', shot: 'img/web/cases/after-rex.jpg?v=1133', demo: 'https://racksup.ru', demoLabel: 'Открыть сайт',
     before: ['Учёт в таблице, формулы ломаются', 'Прибыль считается вручную в конце месяца', 'Непонятно, что закупать и что уценить'],
     after: ['Прибыль по дням, брендам и площадкам', 'Деньги в товаре и срок продажи на главном экране', 'Rex подсказывает, что закупать и что уценить'],
-    steps: ['Разбираю свою таблицу учёта', 'Выбираю главные цифры', 'Собираю экран «Главная»', 'Вещи, деньги, Rex AI', 'Автотесты и запуск'],
+    steps: ['Разбираем таблицу учёта', 'Выбираем главные цифры', 'Собираем экран «Главная»', 'Вещи, деньги, Rex AI', 'Автотесты и запуск'],
     left: ['Вещи и поставщики', 'Продажи и расходы', 'Учёт закупок в юанях'], right: ['Аналитика по брендам', 'Площадки продаж', 'Rex AI: можно спросить голосом'],
     metrics: [['2', 'способа входа: Telegram и Google'], ['221', 'автотест перед каждым обновлением'], ['4', 'режима ответа Rex AI']] },
   smile: { kind: 'Реальный проект', nochart: true, heroMax: 540, shotMax: 400, tags: ['Сайт', 'Онлайн-запись', 'Стоматология'], h: 'Like Smile: сайт стоматологии с онлайн-записью',
@@ -1720,7 +1743,7 @@ const CASE = {
     metrics: [['19', 'блоков на главной'], ['6', 'разделов в меню'], ['1 минута', 'на запись с телефона']] },
   marquee: { kind: 'Реальный проект', nochart: true, heroMax: 440, shotMax: 560, tags: ['Мини-приложение', 'Telegram', 'Кинотеатр'], h: 'MARQUEE: билеты в кино прямо в Telegram',
     lead: 'Зритель выбирает фильм, сеанс и место и покупает билет, не скачивая отдельное приложение.', did: 'мини-приложение в Telegram: афиша, трейлеры, схема зала и вид с места',
-    lap: 'img/web/cases/marquee-hero.jpg?v=1133', ph: 'img/web/cases/res-marquee.jpg?v=1133', shot: 'img/web/cases/after-marquee.jpg?v=1133',
+    lap: 'img/web/cases/marquee-hero.jpg?v=1133', ph: 'img/web/cases/res-marquee.jpg?v=1133', shot: 'img/web/cases/after-marquee.jpg?v=1133', demo: 'https://t.me/marqyee_bot', demoLabel: 'Открыть в Telegram',
     before: ['Для билета нужно скачать приложение или идти на сайт', 'Неясно, хорошо ли видно с выбранного места', 'Афиша, трейлеры и сеансы в разных местах'],
     after: ['Афиша, трейлеры и сеансы в одном окне', 'Свободные места видно сразу на схеме', 'Вид с места до покупки'],
     steps: ['Смотрим, как покупают билеты', 'Путь: фильм → сеанс → место', 'Собираем схему зала', 'Афиша, трейлеры, вид с места', 'Проверяем на телефонах'],
@@ -1728,7 +1751,7 @@ const CASE = {
     metrics: [['9', 'рядов на схеме зала'], ['3D', 'вид с места до покупки'], ['0 установок', 'всё открывается в Telegram']] },
   authentic: { kind: 'Реальный проект', nochart: true, heroMax: 440, shotMax: 560, tags: ['Мини-приложение', 'Сервис', 'Люкс'], h: 'Authentic Avenue: проверка подлинности вещей',
     lead: 'Покупатель присылает фото вещи и получает ответ эксперта и сертификат с QR-кодом, ещё до покупки.', did: 'мини-приложение: заявка на проверку, отчёт эксперта, сертификат и гайды по брендам',
-    lap: 'img/web/cases/authentic-hero.jpg?v=1133', ph: 'img/web/cases/res-authentic.jpg?v=1133', shot: 'img/web/cases/after-authentic.jpg?v=1133',
+    lap: 'img/web/cases/authentic-hero.jpg?v=1133', ph: 'img/web/cases/res-authentic.jpg?v=1133', shot: 'img/web/cases/after-authentic.jpg?v=1133', demo: 'https://t.me/AuthenticAvenu_bot', demoLabel: 'Открыть в Telegram',
     before: ['Купить подделку легко, проверить сложно', 'Эксперта ищут через знакомых', 'Нечем подтвердить, что вещь оригинальная'],
     after: ['Заявка на проверку по фото', 'Ответ эксперта от 15 минут', 'Сертификат с QR-кодом'],
     steps: ['Разбираем, как проверяют вещи', 'Решаем, что присылает клиент', 'Собираем экран заявки', 'Отчёт, сертификат, гайды', 'Проверяем на телефонах'],
@@ -1736,7 +1759,7 @@ const CASE = {
     metrics: [['15 мин', 'ответ эксперта по фото'], ['QR', 'сертификат подлинности'], ['5', 'разделов приложения']] },
   royal: { kind: 'Реальный проект', tags: ['Сайт', 'Онлайн-запись', 'Бот'], h: 'The Royal Club: сайт и запись для барбершопа',
     lead: 'Показываем, как барбершоп перестаёт терять клиентов между звонком и креслом.', did: 'сайт, онлайн-запись, бот-напоминалка и кабинет владельца',
-    lap: 'img/web/mockups/royal-laptop.jpg?v=1104c', ph: 'img/web/cases/res-royal.jpg?v=1133', shot: 'img/web/mockups/after-royal.jpg?v=1104c', demo: 'demo/royal/index.html',
+    lap: 'img/web/mockups/royal-laptop.jpg?v=1104c', ph: 'img/web/cases/res-royal.jpg?v=1133', shot: 'img/web/mockups/after-royal.jpg?v=1104c', demo: 'demo/royal/index.html', demoLabel: 'Открыть сайт',
     bot: [['img/web/mockups/royal-bot-hand.jpg?v=1104c', 'Выбирает время и сразу получает подтверждение']],
     before: ['Запись только по телефону', 'Клиенты забывают о визите', 'Записи и деньги в тетрадке'],
     after: ['Запись в 3 шага в любое время', 'Бот сам напоминает о визите', 'Выручка и записи в телефоне'],
@@ -1746,7 +1769,7 @@ const CASE = {
     chart: { unit: ['запись', 'записи', 'записей'], vals: [2, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8] } },
   dash: { kind: 'Реальный проект', tags: ['Дашборд', 'Мини-приложение', 'Аналитика'], h: 'Дашборд владельца: бизнес в телефоне',
     lead: 'Владелец барбершопа открывает Telegram и за минуту видит выручку, записи и клиентов.', did: 'мини-приложение с графиками и отчётами',
-    lap: 'img/web/mockups/dash-ipad-v3.jpg?v=1104c', ph: 'img/web/cases/res-dash.jpg?v=1133', shot: 'img/web/mockups/after-dash.jpg?v=1104c', tall: true, demo: 'demo/royal-crm/index.html?demo=1',
+    lap: 'img/web/mockups/dash-ipad-v3.jpg?v=1104c', ph: 'img/web/cases/res-dash.jpg?v=1133', shot: 'img/web/mockups/after-dash.jpg?v=1104c', tall: true, demo: 'demo/royal-crm/index.html?demo=1', demoLabel: 'Открыть сайт',
     before: ['Отчёт надо собирать вручную', 'Цифры видны только в салоне', 'Непонятно, что проседает'],
     after: ['Главные цифры на одном экране', 'Открывается прямо в Telegram', 'Сравнение с прошлым периодом'],
     steps: ['Выбираем важные цифры', 'Решаем, как их показать', 'Собираем экран «Обзор»', 'Графики и отчёты', 'Подключаем к записи'],
@@ -1804,7 +1827,7 @@ function renderCase(id) {
     <section class="cs-hero">
       <div><h2 class="blur cs-h1">${esc(c.h)}</h2><p class="lead rv" style="--d:120ms">${esc(c.lead)}</p>
         <small class="rv" style="--d:200ms">Что сделали</small><p class="rv" style="--d:240ms">${esc(c.did)}</p>
-        ${c.demo ? `<div class="acts rv" style="--d:300ms">${rollBtn(c.demoLabel || 'Открыть демо', `href="${c.demo}" target="_blank" rel="noopener"`)}</div>` : ''}</div>
+        ${c.demo ? `<div class="acts rv" style="--d:300ms">${rollBtn(c.demoLabel || 'Открыть сайт', `href="${c.demo}" target="_blank" rel="noopener"`)}</div>` : ''}</div>
       <img class="fly${(c.handFade||[]).includes('lap') ? ' hf' : ''}" style="--d:250ms${c.tall && !c.lap ? ';max-width:440px;justify-self:center' : ''}${c.heroMax ? `;max-width:${c.heroMax}px;justify-self:center` : ''}" src="${pic(c.lap || c.ph)}" alt="${esc(meta.title)}: макет"${dim(c.lap || c.ph)}>
     </section>
     <section class="cs-sec cs-ba">
