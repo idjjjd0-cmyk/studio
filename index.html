@@ -128,7 +128,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .tile.cta span { font-size: clamp(30px, 3vw, 46px); line-height: 0.95; font-weight: 700; letter-spacing: -0.05em; text-transform: uppercase; transition: transform 300ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .tile.cta:hover span { transform: translateX(8px); } }
 /* на компьютере «Бесплатный аудит» закрывает последний ряд: чёрная карточка во всю высоту ряда */
-@media (min-width: 1081px) { .tile.cta { background: #0a0a0a; color: #fff; border-radius: 10px; padding: clamp(24px, 2.6vw, 40px); } }
+.tile.cta .cta-sub { display: none; font-style: normal; font-size: 15px; line-height: 1.3; color: rgba(255,255,255,.62); max-width: 30ch; }
+@media (min-width: 721px) { .tile.cta { background: #0a0a0a; color: #fff; border-radius: 10px; padding: clamp(24px, 2.6vw, 40px); flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; } .tile.cta .cta-sub { display: block; } }
+
+img[width][height] { height: auto; }
 
 /* ---------- чем мы занимаемся ---------- */
 .what { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -300,6 +303,7 @@ footer .word { font-weight: 400; font-size: clamp(60px, 16.8vw, 256px); }
   .cases { grid-template-columns: 1fr; }
   .wcard { grid-template-columns: 1fr; min-height: 0; }
   .wcard .art { height: 320px; }
+  .wcard .art .mock { right: 0; width: 100%; }
   .wcard .art .phone { width: 34%; } .wcard .art .phone.a { left: 12%; } .wcard .art .phone.b { left: 50%; }
   .wcard .art .lap { width: 100%; left: 0; top: 4%; }
   .cycle { height: auto; display: grid; justify-items: center; gap: 10px; margin-top: 30px; }
@@ -533,12 +537,14 @@ html, body { max-width: 100%; overflow-x: clip; }
 .cs-sec { padding-top: clamp(70px, 8vw, 120px); }
 .cs-h { font-size: clamp(38px, 5vw, 72px); line-height: 1; font-weight: 500; letter-spacing: -0.05em; }
 .cs-hero { display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; gap: clamp(10px, 3vw, 40px); min-height: calc(100vh - 80px); }
-.cs-hero h1 { font-size: clamp(36px, 4.1vw, 62px); line-height: 1.02; font-weight: 500; letter-spacing: -0.05em; }
+.cs-hero .cs-h1 { font-size: clamp(36px, 4.1vw, 62px); line-height: 1.02; font-weight: 500; letter-spacing: -0.05em; }
 .cs-hero .lead { margin-top: 22px; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.35; letter-spacing: -0.02em; max-width: 34ch; }
 .cs-hero small { display: block; margin-top: 34px; font-size: 18px; font-weight: 600; letter-spacing: -0.03em; }
 .cs-hero small + p { margin-top: 6px; color: var(--sec); max-width: 38ch; }
 .cs-hero .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .cs-hero img { width: 100%; }
+/* фото в руках: срез руки по краю кадра растворяем в фон */
+.hf { -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 99%); mask-image: linear-gradient(to bottom, #000 84%, transparent 99%); }
 .cs .btn { position: relative; }
 /* мокапы вылетают */
 .js .fly { opacity: 0; transform: translate3d(50px, 90px, 0) rotate(5deg) scale(0.9); transition: opacity 700ms ease, transform 1300ms cubic-bezier(0.32, 0.72, 0, 1); transition-delay: var(--d, 0ms); }
@@ -698,7 +704,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 .cs-steps { z-index: 1; }
 .cs-steps li::before { background: #cfcfcf; transition: background-color 350ms ease, transform 300ms var(--ease-out); }
 .cs-steps b, .cs-steps span { transition: color 350ms ease; }
-.cs-steps li:not(.on) b, .cs-steps li:not(.on) span { color: #b0b0b0; }
+.cs-steps li:not(.on) b { color: #6e6e73; } .cs-steps li:not(.on) span { color: #8a8a8f; }
 .cs-steps li.on::before { background: var(--ink); }
 @media (max-width: 900px) {
   .cs-track, .cs-run { left: 21px; top: 0; width: 2px; height: auto; transform-origin: 50% 0; }
@@ -980,6 +986,13 @@ const ABOUT = { photo: '' };
 /* какая фигура на карточке каждого кейса: sphere, rings, wave, helix, cube */
 const ART = { rsm: 'sphere', royal: 'rings', dash: 'cube' };
 
+const IMG_SIZES = {"img/web/bg/dots.jpg":[352,626],"img/web/bg/red.jpg":[733,1100],"img/web/cases/after-authentic.jpg":[916,986],"img/web/cases/after-marquee.jpg":[916,986],"img/web/cases/after-rex.jpg":[798,847],"img/web/cases/after-rsm.jpg":[916,986],"img/web/cases/after-smile.jpg":[956,1366],"img/web/cases/authentic-hero.jpg":[956,1366],"img/web/cases/card-authentic.jpg":[900,900],"img/web/cases/card-marquee.jpg":[900,900],"img/web/cases/card-rex.jpg":[900,900],"img/web/cases/card-royal.jpg":[900,900],"img/web/cases/card-rsm.jpg":[900,900],"img/web/cases/card-smile.jpg":[900,900],"img/web/cases/marquee-hero.jpg":[956,1366],"img/web/cases/res-authentic.jpg":[956,1366],"img/web/cases/res-dash.jpg":[956,1366],"img/web/cases/res-marquee.jpg":[956,1366],"img/web/cases/res-rex.jpg":[956,1366],"img/web/cases/res-royal.jpg":[956,1366],"img/web/cases/res-rsm.jpg":[956,1366],"img/web/cases/res-smile.jpg":[916,986],"img/web/cases/rex-hero.jpg":[1088,821],"img/web/cases/smile-hero.jpg":[888,942],"img/web/mockups/after-dash.jpg":[736,883],"img/web/mockups/after-royal.jpg":[1199,900],"img/web/mockups/card-dash.jpg":[900,900],"img/web/mockups/dash-ipad-v3.jpg":[1199,900],"img/web/mockups/float-crm.webp":[420,856],"img/web/mockups/float-site.webp":[420,856],"img/web/mockups/royal-bot-hand.jpg":[1199,898],"img/web/mockups/royal-hand-site.jpg":[1199,898],"img/web/mockups/royal-laptop.jpg":[1400,1243],"img/web/mockups/rsm-laptop.jpg":[736,920],"img/web/mockups/rsm-phone.jpg":[1076,1600],"img/web/mockups/what-v5-3.jpg":[834,1274],"img/web/mockups/what-v6-2.jpg":[800,800],"img/web/mockups/what-v6-4.jpg":[1100,1375],"img/web/royal-dash-d.jpg":[1400,875],"img/web/royal-dash-m.jpg":[780,1688],"img/web/royal-site-m.jpg":[738,1600],"img/web/rsm-catalog.jpg":[739,1600],"img/web/rsm-product.jpg":[739,1600],"img/web/rsm-sell.jpg":[739,1600],"img/web/shots/royal-desktop.jpg":[1400,875]};
+/* WebP на 60% легче; если браузер его не понимает, остаётся JPG */
+const WEBP = (() => { try { return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'); } catch (e) { return false; } })();
+const pic = (p) => WEBP && IMG_SIZES[String(p).replace(/\?.*$/, '')] ? String(p).replace(/\.(jpg|png)(\?|$)/, '.webp$2') : p;
+/* размеры картинок прописываются в атрибуты, чтобы страница не прыгала при загрузке */
+const dim = (src) => { const k = String(src).replace(/\?.*$/, ''); const d = IMG_SIZES[k]; return d ? ` width="${d[0]}" height="${d[1]}"` : ''; };
+const hf = (c, key) => (c.handFade || []).includes(key) ? ' class="hf"' : '';
 const CASES = [
   { id: 'rsm', title: 'Rsm Collection', text: 'Настоящий проект: мой магазин брендовых сумок и мини-приложение для него в Telegram', c: '#e4e1dc',
     trio: ['img/web/rsm-catalog.jpg', 'img/web/rsm-product.jpg', 'img/web/rsm-sell.jpg'], cardBg: 'img/web/bg/red.jpg', card: 'img/web/cases/card-rsm.jpg?v=1131', href: 'https://t.me/RsmCollectionbot' },
@@ -1076,23 +1089,23 @@ addEventListener('resize', fitWords);
 
 $('#caseList').innerHTML = CASES.map((c, i) => {
   /* фон-картинка с экранами, если задан; иначе абстрактная фигура из точек */
-  const pic = c.card
-    ? `<div class="pic mock"><img loading="lazy" decoding="async" src="${c.card}" alt="${esc(c.title)}"></div>`
+  const picHtml = c.card
+    ? `<div class="pic mock"><img loading="lazy" decoding="async" src="${pic(c.card)}" alt="${esc(c.title)}"${dim(c.card)}></div>`
     : c.cardBg && c.trio
-    ? `<div class="pic trio" style="background:#0a0a0a url('${c.cardBg}') center/cover">${c.trio.map(s => `<img loading="lazy" decoding="async" src="${s}" alt="${esc(c.title)}">`).join('')}</div>`
+    ? `<div class="pic trio" style="background:#0a0a0a url('${pic(c.cardBg)}') center/cover">${c.trio.map(s => `<img loading="lazy" decoding="async" src="${pic(s)}" alt="${esc(c.title)}">`).join('')}</div>`
     : c.cardBg
-    ? `<div class="pic"><img class="bg" loading="lazy" decoding="async" src="${c.cardBg}" alt=""><img class="ph" loading="lazy" decoding="async" src="${c.cardPh}" alt="${esc(c.title)} на телефоне"></div>`
+    ? `<div class="pic"><img class="bg" loading="lazy" decoding="async" src="${pic(c.cardBg)}" alt=""><img class="ph" loading="lazy" decoding="async" src="${pic(c.cardPh)}" alt="${esc(c.title)} на телефоне"></div>`
     : `<div class="pic art"><canvas data-art="${ART[c.id] || 'sphere'}" aria-hidden="true"></canvas></div>`;
-  return `<button type="button" class="tile rv" style="--d:${(i % 3) * 80}ms" data-case="${c.id}">${pic}
+  return `<button type="button" class="tile rv" style="--d:${(i % 3) * 80}ms" data-case="${c.id}">${picHtml}
     <h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><span class="open">Смотреть кейс <i>↗</i></span></button>`;
-}).join('') + `<a class="tile cta tgl rv" style="--d:160ms" href="#" target="_blank" rel="noopener"><span>Бесплатный<br>аудит →</span></a>`;
+}).join('') + `<a class="tile cta tgl rv" style="--d:160ms" href="#" target="_blank" rel="noopener"><span>Бесплатный<br>аудит →</span><em class="cta-sub">Разберу ваш сайт или карточку за сутки и покажу, где теряются заявки</em></a>`;
 
 $('#whatList').innerHTML = WHAT.map((w, i) => {
   const art = w.art.mock
-    ? `<img class="mock" loading="lazy" decoding="async" src="${w.art.mock}" alt="${esc(w.t.replace(/^\d+\.\s*/, ''))}: как это решаем">`
+    ? `<img class="mock" loading="lazy" decoding="async" src="${pic(w.art.mock)}" alt="${esc(w.t.replace(/^\d+\.\s*/, ''))}: как это решаем"${dim(w.art.mock)}>`
     : w.art.lap
-    ? `<div class="lap"><img loading="lazy" decoding="async" src="${w.art.lap}" alt="${esc(w.t)}"></div>`
-    : `<div class="phone a"><img loading="lazy" decoding="async" src="${w.art.a}" alt=""></div><div class="phone b"><img loading="lazy" decoding="async" src="${w.art.b}" alt=""></div>`;
+    ? `<div class="lap"><img loading="lazy" decoding="async" src="${pic(w.art.lap)}" alt="${esc(w.t)}"></div>`
+    : `<div class="phone a"><img loading="lazy" decoding="async" src="${pic(w.art.a)}" alt=""></div><div class="phone b"><img loading="lazy" decoding="async" src="${pic(w.art.b)}" alt=""></div>`;
   return `<article class="wcard" style="--k:${i}"><div><h3>${esc(w.t)}</h3><ul>${w.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div><div class="art">${art}</div></article>`;
 }).join('');
 
@@ -1249,7 +1262,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#thanks').hidde
   const io = new IntersectionObserver(es => { es.forEach(e => { seen[e.target.id] = e.isIntersecting; }); upd(); }, { threshold: 0.15 });
   ['home', 'audit', 'contacts'].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
 })();
-if (ABOUT.photo) $('#aboutPic').innerHTML = `<img loading="lazy" decoding="async" src="${ABOUT.photo}" alt="Даниэль, автор сайта">`;
+if (ABOUT.photo) $('#aboutPic').innerHTML = `<img loading="lazy" decoding="async" src="${pic(ABOUT.photo)}" alt="Даниэль, автор сайта">`;
 const MARQ = ['Сайты', 'Онлайн-запись', 'Telegram-боты', 'Мини-приложения', 'CRM', 'ИИ-ассистенты', 'Автоматизация'];
 /* дополнительные кнопки связи, если указаны номера */
 (() => {
@@ -1680,16 +1693,16 @@ if (HERO_FX === 'wave' && !waveGL()) (function dotWave() {
    ===================================================================== */
 const STAGE = { steps: ['Исследование', 'Обсуждение', 'Прототип', 'Разработка', 'Запуск'] };
 const CASE = {
-  rsm: { kind: 'Реальный проект', nochart: true, tags: ['Мини-приложение', 'Каталог', 'Telegram'], h: 'Rsm Collection: магазин брендовых сумок в Telegram',
+  rsm: { kind: 'Реальный проект', handFade: ['ph'], nochart: true, tags: ['Мини-приложение', 'Каталог', 'Telegram'], h: 'Rsm Collection: магазин брендовых сумок в Telegram',
     lead: 'Мой собственный товарный бизнес. Покупатель смотрит каталог и пишет менеджеру, не выходя из Telegram.', did: 'сайт, мини-приложение и бот для живого магазина',
-    lap: 'img/web/mockups/rsm-laptop.jpg?v=1104c', ph: 'img/web/mockups/res-rsm.jpg?v=1104c', hero: 'img/web/mockups/rsm-phone.jpg?v=1104c', shot: 'img/web/mockups/rsm-phones-v3.jpg?v=1104c', tall: true, demo: 'https://t.me/RsmCollectionbot', demoLabel: 'Открыть в Telegram',
+    lap: 'img/web/mockups/rsm-laptop.jpg?v=1104c', ph: 'img/web/cases/res-rsm.jpg?v=1132', hero: 'img/web/mockups/rsm-phone.jpg?v=1104c', shot: 'img/web/cases/after-rsm.jpg?v=1132', tall: true, demo: 'https://t.me/RsmCollectionbot', demoLabel: 'Открыть в Telegram',
     before: ['Лоты теряются в ленте канала', 'Каждый вопрос в личку', 'Сложно найти нужный бренд'],
     after: ['Каталог с поиском и фильтрами', 'Избранное и заявка менеджеру', 'Раздел «Продать» для выкупа'],
     steps: ['Смотрим, как покупают', 'Определяем разделы', 'Собираем каталог', 'Мини-приложение и бот', 'Запускаем в канале'],
     left: ['Каталог с фото и ценами', 'Поиск по бренду и модели', 'Фильтры и сортировка'], right: ['Избранное', 'Заявка менеджеру', 'Раздел «Продать»'],
     metrics: [['12', 'лотов в каталоге'], ['300+', 'подписчиков Telegram-канала'], ['4', 'раздела приложения']],
     chart: { unit: ['просмотр', 'просмотра', 'просмотров'], vals: [3, 2, 4, 3, 5, 4, 6, 5, 4, 6, 7, 6] } },
-  rex: { kind: 'Реальный проект', nochart: true, shotMax: 560, tags: ['CRM', 'Аналитика', 'ИИ-помощник'], h: 'Rex App: CRM для перепродажи с ИИ-помощником',
+  rex: { kind: 'Реальный проект', handFade: ['lap','shot','ph'], nochart: true, shotMax: 560, tags: ['CRM', 'Аналитика', 'ИИ-помощник'], h: 'Rex App: CRM для перепродажи с ИИ-помощником',
     lead: 'Моя собственная система учёта для перепродажи сумок. Вещи, деньги и продажи в одном месте, а Rex отвечает по цифрам за секунды.', did: 'веб-приложение, вход через Telegram и Google, аналитика прибыли и ИИ-помощник',
     lap: 'img/web/cases/rex-hero.jpg?v=1131', ph: 'img/web/cases/res-rex.jpg?v=1131', shot: 'img/web/cases/after-rex.jpg?v=1131', demo: 'https://racksup.ru', demoLabel: 'Открыть Rex App',
     before: ['Учёт в таблице, формулы ломаются', 'Прибыль считается вручную в конце месяца', 'Непонятно, что закупать и что уценить'],
@@ -1697,7 +1710,7 @@ const CASE = {
     steps: ['Разбираю свою таблицу учёта', 'Выбираю главные цифры', 'Собираю экран «Главная»', 'Вещи, деньги, Rex AI', 'Автотесты и запуск'],
     left: ['Вещи и поставщики', 'Продажи и расходы', 'Учёт закупок в юанях'], right: ['Аналитика по брендам', 'Площадки продаж', 'Rex AI: можно спросить голосом'],
     metrics: [['2', 'способа входа: Telegram и Google'], ['221', 'автотест перед каждым обновлением'], ['4', 'режима ответа Rex AI']] },
-  smile: { kind: 'Реальный проект', nochart: true, heroMax: 540, shotMax: 400, tags: ['Сайт', 'Онлайн-запись', 'Стоматология'], h: 'Like Smile: сайт стоматологии с онлайн-записью',
+  smile: { kind: 'Реальный проект', handFade: ['lap','shot'], nochart: true, heroMax: 540, shotMax: 400, tags: ['Сайт', 'Онлайн-запись', 'Стоматология'], h: 'Like Smile: сайт стоматологии с онлайн-записью',
     lead: 'Пациент видит цены, врачей и отзывы и записывается на консультацию с телефона за минуту.', did: 'сайт на 19 блоков, онлайн-запись, калькулятор стоимости, версия для телефона',
     lap: 'img/web/cases/smile-hero.jpg?v=1131', ph: 'img/web/cases/res-smile.jpg?v=1131', shot: 'img/web/cases/after-smile.jpg?v=1131', demo: 'https://idjjjd0-cmyk.github.io/like-smale/', demoLabel: 'Открыть сайт',
     before: ['Цену лечения узнают только по телефону', 'Непонятно, к какому врачу идти', 'Записаться можно только в рабочие часы'],
@@ -1705,7 +1718,7 @@ const CASE = {
     steps: ['Разбираем, что важно пациенту', 'Собираем структуру из 19 блоков', 'Дизайн и экран записи', 'Вёрстка, калькулятор, адаптив', 'Публикуем и проверяем на телефонах'],
     left: ['Онлайн-запись', 'Цены и рассрочка 0%', 'Калькулятор стоимости'], right: ['Врачи и их стаж', 'Отзывы пациентов', 'Раздел про имплантацию'],
     metrics: [['19', 'блоков на главной'], ['6', 'разделов в меню'], ['1 минута', 'на запись с телефона']] },
-  marquee: { kind: 'Реальный проект', nochart: true, heroMax: 440, shotMax: 560, tags: ['Мини-приложение', 'Telegram', 'Кинотеатр'], h: 'MARQUEE: билеты в кино прямо в Telegram',
+  marquee: { kind: 'Реальный проект', handFade: ['lap','ph'], nochart: true, heroMax: 440, shotMax: 560, tags: ['Мини-приложение', 'Telegram', 'Кинотеатр'], h: 'MARQUEE: билеты в кино прямо в Telegram',
     lead: 'Зритель выбирает фильм, сеанс и место и покупает билет, не скачивая отдельное приложение.', did: 'мини-приложение в Telegram: афиша, трейлеры, схема зала и вид с места',
     lap: 'img/web/cases/marquee-hero.jpg?v=1131', ph: 'img/web/cases/res-marquee.jpg?v=1131', shot: 'img/web/cases/after-marquee.jpg?v=1131',
     before: ['Для билета нужно скачать приложение или идти на сайт', 'Неясно, хорошо ли видно с выбранного места', 'Афиша, трейлеры и сеансы в разных местах'],
@@ -1713,7 +1726,7 @@ const CASE = {
     steps: ['Смотрим, как покупают билеты', 'Путь: фильм → сеанс → место', 'Собираем схему зала', 'Афиша, трейлеры, вид с места', 'Проверяем на телефонах'],
     left: ['Афиша и новинки', 'Трейлеры', 'Расписание сеансов'], right: ['Схема зала', 'Вид с выбранного места', 'Итоговая цена до оплаты'],
     metrics: [['9', 'рядов на схеме зала'], ['3D', 'вид с места до покупки'], ['0 установок', 'всё открывается в Telegram']] },
-  authentic: { kind: 'Реальный проект', nochart: true, heroMax: 440, shotMax: 560, tags: ['Мини-приложение', 'Сервис', 'Люкс'], h: 'Authentic Avenue: проверка подлинности вещей',
+  authentic: { kind: 'Реальный проект', handFade: ['lap','ph'], nochart: true, heroMax: 440, shotMax: 560, tags: ['Мини-приложение', 'Сервис', 'Люкс'], h: 'Authentic Avenue: проверка подлинности вещей',
     lead: 'Покупатель присылает фото вещи и получает ответ эксперта и сертификат с QR-кодом, ещё до покупки.', did: 'мини-приложение: заявка на проверку, отчёт эксперта, сертификат и гайды по брендам',
     lap: 'img/web/cases/authentic-hero.jpg?v=1131', ph: 'img/web/cases/res-authentic.jpg?v=1131', shot: 'img/web/cases/after-authentic.jpg?v=1131',
     before: ['Купить подделку легко, проверить сложно', 'Эксперта ищут через знакомых', 'Нечем подтвердить, что вещь оригинальная'],
@@ -1721,9 +1734,9 @@ const CASE = {
     steps: ['Разбираем, как проверяют вещи', 'Решаем, что присылает клиент', 'Собираем экран заявки', 'Отчёт, сертификат, гайды', 'Проверяем на телефонах'],
     left: ['Сумки и кроссовки', 'Проверка от 999 ₽', 'Ответ от 15 минут'], right: ['Пример отчёта', 'Сертификат с QR-кодом', 'Гайды: LV, Chanel, Hermès'],
     metrics: [['15 мин', 'ответ эксперта по фото'], ['QR', 'сертификат подлинности'], ['5', 'разделов приложения']] },
-  royal: { kind: 'Реальный проект', tags: ['Сайт', 'Онлайн-запись', 'Бот'], h: 'The Royal Club: сайт и запись для барбершопа',
+  royal: { kind: 'Реальный проект', handFade: ['shot','ph','bot'], tags: ['Сайт', 'Онлайн-запись', 'Бот'], h: 'The Royal Club: сайт и запись для барбершопа',
     lead: 'Показываем, как барбершоп перестаёт терять клиентов между звонком и креслом.', did: 'сайт, онлайн-запись, бот-напоминалка и кабинет владельца',
-    lap: 'img/web/mockups/royal-laptop.jpg?v=1104c', ph: 'img/web/mockups/res-royal.jpg?v=1104c', shot: 'img/web/mockups/after-royal.jpg?v=1104c', demo: 'demo/royal/index.html',
+    lap: 'img/web/mockups/royal-laptop.jpg?v=1104c', ph: 'img/web/cases/res-royal.jpg?v=1132', shot: 'img/web/mockups/after-royal.jpg?v=1104c', demo: 'demo/royal/index.html',
     bot: [['img/web/mockups/royal-bot-hand.jpg?v=1104c', 'Выбирает время и сразу получает подтверждение']],
     before: ['Запись только по телефону', 'Клиенты забывают о визите', 'Записи и деньги в тетрадке'],
     after: ['Запись в 3 шага в любое время', 'Бот сам напоминает о визите', 'Выручка и записи в телефоне'],
@@ -1731,9 +1744,9 @@ const CASE = {
     left: ['Сайт с онлайн-записью', 'Telegram-бот-администратор', 'Карта лояльности'], right: ['Напоминания о визите', 'Возврат давних клиентов', 'Дашборд владельца'],
     metrics: [['3 шага', 'услуга, мастер, время'], ['24/7', 'запись без администратора'], ['0 звонков', 'нужно клиенту для записи']],
     chart: { unit: ['запись', 'записи', 'записей'], vals: [2, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 8] } },
-  dash: { kind: 'Реальный проект', tags: ['Дашборд', 'Мини-приложение', 'Аналитика'], h: 'Дашборд владельца: бизнес в телефоне',
+  dash: { kind: 'Реальный проект', handFade: ['lap','shot','ph'], tags: ['Дашборд', 'Мини-приложение', 'Аналитика'], h: 'Дашборд владельца: бизнес в телефоне',
     lead: 'Владелец барбершопа открывает Telegram и за минуту видит выручку, записи и клиентов.', did: 'мини-приложение с графиками и отчётами',
-    lap: 'img/web/mockups/dash-ipad-v3.jpg?v=1104c', ph: 'img/web/mockups/res-dash.jpg?v=1104c', shot: 'img/web/mockups/after-dash.jpg?v=1104c', tall: true, demo: 'demo/royal-crm/index.html?demo=1',
+    lap: 'img/web/mockups/dash-ipad-v3.jpg?v=1104c', ph: 'img/web/cases/res-dash.jpg?v=1132', shot: 'img/web/mockups/after-dash.jpg?v=1104c', tall: true, demo: 'demo/royal-crm/index.html?demo=1',
     before: ['Отчёт надо собирать вручную', 'Цифры видны только в салоне', 'Непонятно, что проседает'],
     after: ['Главные цифры на одном экране', 'Открывается прямо в Telegram', 'Сравнение с прошлым периодом'],
     steps: ['Выбираем важные цифры', 'Решаем, как их показать', 'Собираем экран «Обзор»', 'Графики и отчёты', 'Подключаем к записи'],
@@ -1789,18 +1802,18 @@ function renderCase(id) {
   <div class="cs-bar"><button class="cs-back" type="button" data-close-case><i>←</i> Все кейсы</button><div class="cs-tags"><span>${c.kind}</span>${c.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>
   <div class="cs-in">
     <section class="cs-hero">
-      <div><h1 class="blur">${esc(c.h)}</h1><p class="lead rv" style="--d:120ms">${esc(c.lead)}</p>
+      <div><h2 class="blur cs-h1">${esc(c.h)}</h2><p class="lead rv" style="--d:120ms">${esc(c.lead)}</p>
         <small class="rv" style="--d:200ms">Что сделали</small><p class="rv" style="--d:240ms">${esc(c.did)}</p>
         ${c.demo ? `<div class="acts rv" style="--d:300ms">${rollBtn(c.demoLabel || 'Открыть демо', `href="${c.demo}" target="_blank" rel="noopener"`)}</div>` : ''}</div>
-      <img class="fly" style="--d:250ms${c.tall && !c.lap ? ';max-width:440px;justify-self:center' : ''}${c.heroMax ? `;max-width:${c.heroMax}px;justify-self:center` : ''}" src="${c.lap || c.ph}" alt="${esc(meta.title)}: макет">
+      <img class="fly${(c.handFade||[]).includes('lap') ? ' hf' : ''}" style="--d:250ms${c.tall && !c.lap ? ';max-width:440px;justify-self:center' : ''}${c.heroMax ? `;max-width:${c.heroMax}px;justify-self:center` : ''}" src="${pic(c.lap || c.ph)}" alt="${esc(meta.title)}: макет"${dim(c.lap || c.ph)}>
     </section>
     <section class="cs-sec cs-ba">
       <svg class="cs-arrow rv" viewBox="0 0 300 200" aria-hidden="true"><path d="M4 20C150-10 300 30 250 110c-20 34-50 60-84 84m0 0l24-4m-24 4l6-24"/></svg>
       <div><h2 class="rv">До <em>запуска</em></h2><ul>${c.before.map((t, i) => `<li class="rv" style="--d:${i * 80}ms">${ICO.x}${esc(t)}</li>`).join('')}</ul></div><div></div>
       <div class="cs-after"><h2 class="rv">После <em>запуска</em></h2><ul>${c.after.map((t, i) => `<li class="rv" style="--d:${i * 80}ms">${ICO.ok}${esc(t)}</li>`).join('')}</ul></div>
-      <div class="cs-after"><img class="cs-shot fly" loading="lazy" ${c.tall ? 'style="max-width:560px;box-shadow:none"' : c.shotMax ? `style="max-width:${c.shotMax}px;display:block;margin:0 auto"` : ''} src="${c.shot}" alt="${esc(meta.title)}: после запуска"></div>
+      <div class="cs-after"><img class="cs-shot fly${(c.handFade||[]).includes('shot') ? ' hf' : ''}" loading="lazy" ${c.tall ? 'style="max-width:560px;box-shadow:none"' : c.shotMax ? `style="max-width:${c.shotMax}px;display:block;margin:0 auto"` : ''} src="${pic(c.shot)}" alt="${esc(meta.title)}: после запуска"${dim(c.shot)}></div>
     </section>
-    ${c.bot ? `<section class="cs-sec cs-bot"><h2 class="cs-h blur">${esc(c.botT || 'Запись в боте')}</h2><p class="sub rv">${esc(c.botS || 'Клиент записывается прямо в Telegram, без звонка и без сайта')}</p><div class="cs-botgrid" style="--cols:${Math.min(c.bot.length, 3)}">${c.bot.map((b, i) => `<figure class="rv" style="--d:${i * 110}ms${c.bot.length === 1 ? ';max-width:880px;width:100%;margin:0 auto' : ''}"><img loading="lazy" decoding="async" src="${b[0]}" alt="${esc(b[1])}"><figcaption>${c.bot.length > 1 ? `<b>${i + 1}</b>` : ''}${esc(b[1])}</figcaption></figure>`).join('')}</div></section>` : ''}
+    ${c.bot ? `<section class="cs-sec cs-bot"><h2 class="cs-h blur">${esc(c.botT || 'Запись в боте')}</h2><p class="sub rv">${esc(c.botS || 'Клиент записывается прямо в Telegram, без звонка и без сайта')}</p><div class="cs-botgrid" style="--cols:${Math.min(c.bot.length, 3)}">${c.bot.map((b, i) => `<figure class="rv" style="--d:${i * 110}ms${c.bot.length === 1 ? ';max-width:880px;width:100%;margin:0 auto' : ''}"><img${(c.handFade||[]).includes('bot') ? ' class="hf"' : ''} loading="lazy" decoding="async" src="${pic(b[0])}" alt="${esc(b[1])}"${dim(b[0])}><figcaption>${c.bot.length > 1 ? `<b>${i + 1}</b>` : ''}${esc(b[1])}</figcaption></figure>`).join('')}</div></section>` : ''}
     <section class="cs-sec">
       <div class="cs-stephead"><h2 class="cs-h blur">Этапы работы</h2><svg viewBox="0 0 200 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13h198m-12-10l12 10-12 10"/></svg><p class="rv">Показываю каждый шаг, поэтому сроки, качество и результат всегда у вас перед глазами.</p></div>
       <div class="cs-stepwrap"><i class="cs-track"></i><i class="cs-run"></i><i class="cs-rundot"></i><ol class="cs-steps">${STAGE.steps.map((t, i) => `<li class="rv" style="--d:${i * 80}ms"><b>${t}</b><span>${esc(c.steps[i])}</span></li>`).join('')}</ol></div>
@@ -1809,7 +1822,7 @@ function renderCase(id) {
       <h2 class="cs-h blur">Что внедрили</h2>
       <div class="cs-resgrid">
         <div class="cs-col">${c.left.map((t, i) => `<div class="cs-pill rv" style="--d:${i * 90}ms">${esc(t)}</div>`).join('')}</div>
-        <img class="flyup" loading="lazy" decoding="async" src="${c.ph}" alt="${esc(meta.title)} на телефоне">
+        <img class="flyup${(c.handFade||[]).includes('ph') ? ' hf' : ''}" loading="lazy" decoding="async" src="${pic(c.ph)}" alt="${esc(meta.title)} на телефоне"${dim(c.ph)}>
         <div class="cs-col">${c.right.map((t, i) => `<div class="cs-pill rv" style="--d:${i * 90}ms">${esc(t)}</div>`).join('')}</div>
       </div>
       <div class="cs-resbtn rv">${rollBtn('Получить бесплатный аудит →', tg)}</div>
