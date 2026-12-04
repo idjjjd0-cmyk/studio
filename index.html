@@ -126,12 +126,29 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .tile:hover .pic.trio img { transform: translateY(-4%); }
   .tile:hover .open i { transform: translate(3px, -3px); }
 }
-.tile.cta { grid-column: span 2; display: flex; align-self: stretch; align-items: flex-end; min-height: 100%; padding-bottom: 8px; }
-.tile.cta span { font-size: clamp(30px, 3vw, 46px); line-height: 0.95; font-weight: 700; letter-spacing: -0.05em; text-transform: uppercase; transition: transform 300ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .tile.cta:hover span { transform: translateX(8px); } }
-/* на компьютере «Бесплатный аудит» закрывает последний ряд: чёрная карточка во всю высоту ряда */
-.tile.cta .cta-sub { display: none; font-style: normal; font-size: 15px; line-height: 1.3; color: rgba(255,255,255,.62); max-width: 30ch; }
-@media (min-width: 721px) { .tile.cta { background: #0a0a0a; color: #fff; border-radius: 10px; padding: clamp(24px, 2.6vw, 40px); flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 14px; } .tile.cta .cta-sub { display: block; } }
+/* «Бесплатный аудит»: светлая карточка в стиле плиток — предложение слева, пример разбора справа */
+.tile.cta { grid-column: span 2; align-self: stretch; display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(18px, 2.4vw, 36px); align-items: center; background: var(--card); border-radius: 10px; padding: clamp(22px, 2.8vw, 42px); color: var(--ink); overflow: hidden; }
+.cta-l { display: grid; gap: 14px; align-content: center; }
+.cta-tag { font-size: 14px; font-weight: 500; color: var(--red); letter-spacing: -0.01em; }
+.cta-h { font-size: clamp(30px, 3vw, 46px); line-height: 0.95; font-weight: 700; letter-spacing: -0.05em; text-transform: uppercase; }
+.cta-sub { font-style: normal; font-size: 15px; line-height: 1.35; color: var(--sec); max-width: 34ch; }
+.cta-btn { justify-self: start; display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; padding: 13px 20px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; transition: background-color 250ms ease, transform 160ms var(--ease-out); }
+.cta-btn i { font-style: normal; transition: transform 300ms var(--ease-out); }
+.tile.cta:active .cta-btn { transform: scale(0.97); }
+/* пример разбора: карточка-отчёт с тремя находками */
+.cta-rep { background: var(--bg); border-radius: 18px; padding: 16px; display: grid; gap: 8px; transform: rotate(2deg); transition: transform 500ms var(--ease-out); }
+.rep-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 6px; font-size: 13px; font-weight: 600; }
+.rep-head i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(255,45,45,.15); }
+.rep-head em { margin-left: auto; font-style: normal; font-weight: 500; color: var(--sec); }
+.rep-row { display: grid; grid-template-columns: 26px 1fr; gap: 2px 10px; align-items: start; background: var(--card); border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 0 rgba(0,0,0,.04); }
+.rep-row b { grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,45,45,.1); color: var(--red); font-size: 13px; font-weight: 700; }
+.rep-row span { font-size: 14px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.rep-row s { text-decoration: none; font-size: 12.5px; line-height: 1.25; color: var(--sec); }
+@media (hover: hover) and (pointer: fine) {
+  .tile.cta:hover .cta-btn { background: var(--red); }
+  .tile.cta:hover .cta-btn i { transform: translateX(4px); }
+  .tile.cta:hover .cta-rep { transform: rotate(0deg) translateY(-4px); }
+}
 
 img[width][height] { height: auto; }
 
@@ -291,7 +308,11 @@ footer .word { font-weight: 400; font-size: clamp(60px, 16.8vw, 256px); }
 /* ---------- планшет и телефон ---------- */
 @media (max-width: 1080px) {
   .cases { grid-template-columns: 1fr 1fr; }
-  .tile.cta { grid-column: auto; }
+  .tile.cta { grid-column: auto; grid-template-columns: 1fr; }
+  .cta-rep { transform: none; }
+}
+@media (max-width: 720px) {
+  .cta-btn { margin-top: 14px; } /* на телефоне кнопка чуть отступает от текста */
   .what { grid-template-columns: 1fr; }
   .folders { grid-template-columns: repeat(3, 1fr); }
   .folders .fwrap { margin-top: 0 !important; }
@@ -1106,7 +1127,7 @@ $('#caseList').innerHTML = CASES.map((c, i) => {
     : `<div class="pic art"><canvas data-art="${ART[c.id] || 'sphere'}" aria-hidden="true"></canvas></div>`;
   return `<button type="button" class="tile rv" style="--d:${(i % 3) * 80}ms" data-case="${c.id}">${picHtml}
     <h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><span class="open">Смотреть кейс <i>↗</i></span></button>`;
-}).join('') + `<a class="tile cta tgl rv" style="--d:160ms" href="#" target="_blank" rel="noopener"><span>Бесплатный<br>аудит →</span><em class="cta-sub">Разберу ваш сайт или карточку за сутки и покажу, где теряются заявки</em></a>`;
+}).join('') + `<a class="tile cta tgl rv" style="--d:160ms" href="#" target="_blank" rel="noopener"><div class="cta-l"><small class="cta-tag">[ Первый шаг ]</small><span class="cta-h">Бесплатный<br>аудит</span><em class="cta-sub">Пришлите ссылку на сайт или карточку. За сутки покажу, где теряются заявки и что с этим сделать.</em><b class="cta-btn">Получить разбор <i>→</i></b></div><div class="cta-rep" aria-hidden="true"><div class="rep-head"><i></i>Разбор вашего сайта<em>за сутки</em></div><div class="rep-row"><b>1</b><span>Цен не видно на первом экране</span><s>Человек уходит искать дальше</s></div><div class="rep-row"><b>2</b><span>Запись только по телефону</span><s>Вечером и в выходные заявки теряются</s></div><div class="rep-row"><b>3</b><span>Ответ в чате через несколько часов</span><s>Клиент уже записался к соседям</s></div></div></a>`;
 
 $('#whatList').innerHTML = WHAT.map((w, i) => {
   const art = w.art.mock
